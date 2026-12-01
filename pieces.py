@@ -2,31 +2,44 @@
 The parent Piece class handles the general move checks.
 When creating a new piece you just need to add it's logic to a can_move() method.
 """
-# ToDo: Adding the logic to take pieces, will probably look like a mix of _valid_destination
-#       and path_clear()
+
+
+
+class BoardView:
+    def __init__(self, friends, enemies):
+        self.friends = friends
+        self.enemies = enemies
+
+    def occupied(self, pos):
+        return pos in self.friends or pos in self.enemies
+
+
+
 class Piece:
-    def __init__(self, row: int, col: int):
+    def __init__(self, row: int, col: int, colour: str):
         self.row = row
         self.col = col
+        self.colour = colour
+        self.has_moved = False
 
     # Base check to see if the move is out of bounds or landing on a piece(eventually just their own pieces)
     # Only use this if the piece is intended to 'hop' over other pieces, like the Knight.
-    def _valid_destination(self, row, col, blocked):
+    def _valid_destination(self, row, col, board):
         return (
             0 <= row < 8
             and 0 <= col < 8
             and (row, col) != (self.row, self.col)
-            and (row, col) not in blocked
+            and (row, col) not in board.friends
         )
 
     # To be inherited
-    def can_move(self, row, col, blocked):
+    def can_move(self, row, col, board):
         return False
 
     # Checking if the entire set of tiles in the path of movement is clear.
     # NOTE: This isn't needed for pieces that 'hop" other pieces. 
-    def path_clear(self, row, col, blocked):
-        if not self._valid_destination(row, col, blocked):
+    def path_clear(self, row, col, board):
+        if not self._valid_destination(row, col, board):
             return False
 
         row_step = self.direction_step(self.row, row)
@@ -36,7 +49,7 @@ class Piece:
         current_col = self.col + col_step
 
         while (current_row, current_col) != (row, col):
-            if (current_row, current_col) in blocked:
+            if board.occupied((current_row, current_col)):
                 return False
             current_row += row_step
             current_col += col_step
@@ -51,24 +64,24 @@ class Piece:
         return 0        
 
     # The method that is called by the GUI
-    def move(self, row, col, blocked):
-        if self.can_move(row, col, blocked):
+    def move(self, row, col, board):
+        if self.can_move(row, col, board):
             self.row = row
             self.col = col
             return True
         return False
 
 class Bishop(Piece):
-    def can_move(self, row, col, blocked):
+    def can_move(self, row, col, board):
         if abs(row - self.row) != abs(col - self.col):
             return False
-        if not self.path_clear(row, col, blocked):
+        if not self.path_clear(row, col, board):
             return False
         return True
 
 class King(Piece):
-    def can_move(self, row, col, blocked):
-        if not self._valid_destination(row, col, blocked):
+    def can_move(self, row, col, board):
+        if not self._valid_destination(row, col, board):
             return False
 
         row_distance = abs(row - self.row)
@@ -80,8 +93,8 @@ class King(Piece):
         return True
 
 class Knight(Piece):
-    def can_move(self, row, col, blocked):
-        if not self._valid_destination(row, col, blocked):
+    def can_move(self, row, col, board):
+        if not self._valid_destination(row, col, board):
             return False
            
         diff_x = abs(row - self.row)
@@ -93,35 +106,35 @@ class Knight(Piece):
         return True
 
 class Pawn(Piece):
-    def can_move(self, row, col, blocked):
+    def can_move(self, row, col, board):
         row_diff = row - self.row
         col_diff = col - self.col
 
         if col_diff != 0 or row_diff > 1:
             return False
 
-        if not self.path_clear(row, col, blocked):
+        if not self.path_clear(row, col, board):
             return False
         
         return True
 
 class Queen(Piece):
-    def can_move(self, row, col, blocked):
+    def can_move(self, row, col, board):
         is_straight = (row == self.row) or (col == self.col)
         is_diagonal = abs(row - self.row) == abs(col - self.col)
        
         if not (is_straight or is_diagonal):
             return False
 
-        if not self.path_clear(row, col, blocked):
+        if not self.path_clear(row, col, board):
             return False
        
         return True
 
 class Rook(Piece):
-    def can_move(self, row, col, blocked):
+    def can_move(self, row, col, board):
         if row != self.row and col != self.col:
             return False
-        if not self.path_clear(row, col, blocked):
+        if not self.path_clear(row, col, board):
             return False
         return True

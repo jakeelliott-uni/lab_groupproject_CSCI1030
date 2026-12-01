@@ -1,5 +1,6 @@
 import tkinter as tk
 from pieces import *
+from tkinter import messagebox
 
 """
 The manager class for the board creation and click behaviour. Takes a 'root' object which is a tk.TK()
@@ -12,6 +13,11 @@ Feel free to reference or copy if you're creating another gameGUI.
 
 # ToDo Wants: A visual for taken pieces. Visuals for the pieces. Anything you think about that you'd want.
 
+PAWN_DIRECTION = {
+    "black": 1,
+    "white": -1,
+}
+
 class ChessGameGUI:
     def __init__(self, root, on_close):
         self.root = root
@@ -21,6 +27,15 @@ class ChessGameGUI:
         self.pieces = {}
         self.buttons = {}
         self.selected_piece = None
+        self.captured = []
+
+    def _set_pieces(self, row, colour):
+        order = [Rook, Knight, Bishop, Queen, King, Bishop, Knight, Rook]
+        for col, piece_class in enumerate(order):
+            self.pieces[(row, col)] = piece_class(row, col, colour)
+        pawn_row = row + PAWN_DIRECTION[colour]
+        for col in range(8):
+            self.pieces[(pawn_row, col)] = Pawn(pawn_row, col, colour)
 
     # This method is critical to have or else Launcher won't be compatible
     # It's essentially boardState()
@@ -28,19 +43,8 @@ class ChessGameGUI:
         self.root.title("Chess Board")
         self.root.protocol("WM_DELETE_WINDOW", self.quit)
 
-        # Game state: map coordinates (row, col) -> Piece instance
-        self.pieces = {
-            (0, 0): Rook(0, 0),
-            (0, 1): Knight(0, 1),
-            (0, 2): Bishop(0, 2),
-            (0, 3): Queen(0, 3),
-            (0, 4): King(0, 4),
-            (0, 5): Bishop(0, 5),
-            (0, 6): Knight(0, 6),
-            (0, 7): Rook(0, 7),
-        }
-        for i in range(8):
-            self.pieces[(1, i)] = Pawn(1, i)
+        self._set_pieces(0, "black")
+        self._set_pieces(7, "white")
 
         # Build 8x8 grid of buttons
         for row in range(8):
@@ -67,9 +71,11 @@ class ChessGameGUI:
         self.frame.pack_forget()
         self.on_close()
 
-    def get_blocked_list(self):
-        # Coordinates of all pieces currently on the board
-        return list(self.pieces.keys())
+    def get_friends_of(self, colour):
+        return {pos for pos, piece in self.pieces.items() if piece.colour == colour}
+
+    def get_enemies_of(self, colour):
+        return {pos for pos, piece in self.pieces.items() if piece.colour != colour}
 
     def on_square_click(self, row, col):
         clicked_coord = (row, col)
@@ -89,12 +95,22 @@ class ChessGameGUI:
 
         # 3. Attempt movement
         old_coord = (self.selected_piece.row, self.selected_piece.col)
-        blocked = self.get_blocked_list()
+        target = self.pieces.get(clicked_coord)
+        board = BoardView(
+                    self.get_friends_of(self.selected_piece.colour),
+                    self.get_enemies_of(self.selected_piece.colour),
+                )
 
         # Call the piece's move() method else clear selection
-        moved = self.selected_piece.move(row, col, blocked)
+        moved = self.selected_piece.move(row, col, board)
         if moved:
-            # Pieces move() method should handle the row and col change
+            if target is not None:
+                self.captured.append(target)
+                if isinstance(target, King):
+                    winner = self.selected_piece.colour
+                    messagebox.showinfo("Game Over", f"{winner.capitalize()} wins!")
+                    self.quit()
+                    
             del self.pieces[old_coord]
             self.pieces[clicked_coord] = self.selected_piece
             self.selected_piece = None
