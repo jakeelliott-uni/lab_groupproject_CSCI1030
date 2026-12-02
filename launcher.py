@@ -35,6 +35,8 @@ class Launcher:
             text="Info", 
             command=lambda: messagebox.showinfo("Info", "Welcome to Chess Arcade!")
         ).pack(pady=5)
+        # Trigger game-end status check via socket with local fallback.
+        tk.Button(self.main_frame, text="Check End", command=self.check_end_status).pack(pady=5)
 
         
 
