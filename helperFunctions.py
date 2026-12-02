@@ -1,8 +1,23 @@
 import json
 from tkinter import simpledialog, messagebox
-
+from pieces import *
 
 ###########################
+
+"""
+Divide and conquer: split the list in half, sum each half, combine.
+"""
+PIECE_VALUES = {"Pawn": 1, "Knight": 3, "Bishop": 3, "Rook": 5, "Queen": 9, "King": 0}
+
+def count_material(pieces: list[Piece]):
+    if not pieces:
+        return 0
+    if len(pieces) == 1:
+        name = type(pieces[0]).__name__
+        return PIECE_VALUES[name]
+    mid = len(pieces) // 2
+    return count_material(pieces[:mid]) + count_material(pieces[mid:])
+
 
 """
 File I/O helpers.

@@ -1,6 +1,7 @@
 import tkinter as tk
 from pieces import *
 from tkinter import messagebox
+from helperFunctions import *
 
 """
 The manager class for the board creation and click behaviour. Takes a 'root' object which is a tk.TK()
@@ -9,7 +10,6 @@ Feel free to reference or copy if you're creating another gameGUI.
 """
 
 # ToDo Needs: Track pieces to implement more complex behaviour like pawns double first move/enpassant, and castling.
-#             Implement the win condition.
 
 # ToDo Wants: A visual for taken pieces. Visuals for the pieces. Anything you think about that you'd want.
 
@@ -62,6 +62,9 @@ class ChessGameGUI:
                 )
                 btn.grid(row=row, column=col)
                 self.buttons[(row, col)] = btn
+
+        self.score_label = tk.Label(self.frame, font=("Arial", 16))
+        self.score_label.grid(row=8, column=0, columnspan=8)
 
         self.frame.pack()
         self.update_board()
@@ -119,6 +122,13 @@ class ChessGameGUI:
             self.selected_piece = None
             self.update_board()
 
+    def update_score(self):
+        white_taken = [p for p in self.captured if p.colour == "black"]
+        black_taken = [p for p in self.captured if p.colour == "white"]
+        self.score_label.config(
+            text=f"White: {count_material(white_taken)}   Black: {count_material(black_taken)}"
+        )
+
     def update_board(self):
         # Refresh visual labels and colors
         for (r, c), btn in self.buttons.items():
@@ -130,3 +140,5 @@ class ChessGameGUI:
                 piece_type = self.pieces[(r, c)].__class__.__name__
                 label = "N" if piece_type == "Knight" else piece_type[0]
                 btn.config(text=label)
+
+        self.update_score()
