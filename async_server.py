@@ -1,4 +1,7 @@
 import asyncio
+import json
+from boardState import board_state
+from checkmate import check_game_end
 
 HOST, PORT = "127.0.0.1", 10000
 
@@ -15,3 +18,19 @@ async def run_server():
         await server.serve_forever()
 
 asyncio.run(run_server())
+# Hadi's helper: runs check_end off the event loop via a thread 
+async def handle_check_end_request(data, writer):
+    try:
+        msg = json.loads(data.decode().strip())
+        if msg.get("action") != "check_end":
+            return False
+        res = await asyncio.to_thread(
+            check_game_end, msg.get("board", board_state), msg.get("turn", 1)
+        )
+        writer.write((json.dumps(res) + "\n").encode())
+        await writer.drain()
+        writer.close()
+        await writer.wait_closed()
+        return True
+    except Exception:
+        return False

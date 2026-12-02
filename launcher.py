@@ -4,6 +4,10 @@ import argparse
 from chessGUI import *
 from helperFunctions import *
 from network import *
+import json
+import socket
+from boardState import board_state
+from checkmate import check_game_end
 
 GAME_REGISTRY = {
     "Chess": ChessGameGUI,
@@ -46,6 +50,8 @@ class Launcher:
             text="Info", 
             command=lambda: messagebox.showinfo("Info", "Welcome to Chess Arcade!")
         ).pack(pady=5)
+        # Trigger game-end status check via socket with local fallback.
+        tk.Button(self.main_frame, text="Check End", command=self.check_end_status).pack(pady=5)
 
         # Create a button that when clicked opens an input box for a name
         create_player_button = tk.Button(
@@ -109,3 +115,14 @@ def run():
 
 if __name__ == "__main__":
     run()
+
+    # THIS NEED TO BE IN THE CLASS
+# # Queries the server for game-end status, falling back locally if offline.
+#     def check_end_status(self):
+#         try:
+#             with socket.create_connection(("127.0.0.1", 8765), timeout=1.5) as s:
+#                 s.sendall((json.dumps({"action": "check_end", "board": board_state, "turn": 1}) + "\n").encode())
+#                 res = json.loads(s.recv(2048).decode())
+#         except OSError:
+#             res = check_game_end(board_state, 1)
+#         messagebox.showinfo("Game Status", str(res))
