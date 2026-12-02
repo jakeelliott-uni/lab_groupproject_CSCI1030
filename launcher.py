@@ -2,6 +2,10 @@ import tkinter as tk
 import argparse
 from chessGUI import *
 from helperFunctions import *
+import json
+import socket
+from boardState import board_state
+from checkmate import check_game_end
 
 GAME_REGISTRY = {
     "Chess": ChessGameGUI,
