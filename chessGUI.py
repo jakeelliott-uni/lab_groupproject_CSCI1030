@@ -52,7 +52,7 @@ class ChessGameGUI:
         for row in range(8):
             for col in range(8):
                 # Checkerboard coloring
-                bg = "#f0d9b5" if (row + col) % 2 == 0 else "#b58863"
+                bg = "#50913c" if (row + col) % 2 == 0 else "#b58863"
 
                 btn = tk.Button(
                     self.frame,
@@ -134,7 +134,7 @@ class ChessGameGUI:
     def update_board(self):
         # Refresh visual labels and colors
         for (r, c), btn in self.buttons.items():
-            default_bg = "#f0d9b5" if (r + c) % 2 == 0 else "#b58863"
+            default_bg = "#50913c" if (r + c) % 2 == 0 else "#b58863"
             btn.config(text="", bg=default_bg)
 
             # First letter shorthand for each piece for now
@@ -142,5 +142,8 @@ class ChessGameGUI:
                 piece_type = self.pieces[(r, c)].__class__.__name__
                 label = "N" if piece_type == "Knight" else piece_type[0]
                 btn.config(text=label)
+
+                text_color = "#f1eeee" if self.pieces[(r, c)].colour == "white" else "#000000"
+                btn.config(text=label, fg=text_color)
 
         self.update_score()
