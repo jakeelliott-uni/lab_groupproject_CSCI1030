@@ -92,6 +92,15 @@ class Launcher:
         self.active_game = None
         self.main_frame.pack()
 
+    def check_end_status(self):
+        try:
+            with socket.create_connection(("127.0.0.1", 8765), timeout=1.5) as s:
+                s.sendall((json.dumps({"action": "check_end", "board": board_state, "turn": 1}) + "\n").encode())
+                res = json.loads(s.recv(2048).decode())
+        except OSError:
+            res = check_game_end(board_state, 1)
+        messagebox.showinfo("Game Status", str(res))
+
 # Add terminal command arguments here
 def add_args_to_parser(parser):
     parser.add_argument('--width', type=int, default=700)
@@ -115,14 +124,3 @@ def run():
 
 if __name__ == "__main__":
     run()
-
-    # THIS NEED TO BE IN THE CLASS
-# # Queries the server for game-end status, falling back locally if offline.
-#     def check_end_status(self):
-#         try:
-#             with socket.create_connection(("127.0.0.1", 8765), timeout=1.5) as s:
-#                 s.sendall((json.dumps({"action": "check_end", "board": board_state, "turn": 1}) + "\n").encode())
-#                 res = json.loads(s.recv(2048).decode())
-#         except OSError:
-#             res = check_game_end(board_state, 1)
-#         messagebox.showinfo("Game Status", str(res))
