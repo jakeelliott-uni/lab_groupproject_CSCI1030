@@ -91,7 +91,7 @@ changed and how you tested it.
 
 | Student | AI tool(s) used | Used it for | Generated code? Where, and how you verified it |
 |---------|-----------------|-------------|-----------------------------------------------|
-| <name>  |                 |             |                                               |
+| Jake  |        Gemini in Google search         |             |  Talking through ways to keep networking abstracted, and poll loops.                          | Helped with generating NetworkSession class. Validated with print checks and runtime checks.
 | <name>  |                 |             |                                               |
 | <name>  |                 |             |                                               |
 | <name>  |                 |             |                                               |

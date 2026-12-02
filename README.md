@@ -29,9 +29,11 @@ python main.py
 
 ## Design
 
-<Leave this until Milestone 3. Then add, in about a page: how the pieces fit together
-(server, client, engine, storage), and a short **Big-O note** for the algorithm your team
-implemented - what it does, its complexity, and why that is fast enough here.>
+Built chess using a tkinter gui. Working to keep things modular and polymorphic, each board would be made as it's own GUI class, with a main menu that calls the start method from it. Pieces are made with a parent Piece class, and are assembled by the GUI that updates the board. Anything unrelated to the gameplay would be managed by the main menu. The network classes are meant to handle the client traffic with threading, and a queue poll loop to collect and pass on data to the GUI.
+
+count_material() in helperFUnctions.py
+Time complexity: O(n)
+Space complexity: O(log n)
 
 ## Required Files
 
