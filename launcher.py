@@ -91,7 +91,7 @@ class Launcher:
     def return_to_menu(self):
         self.active_game = None
         self.main_frame.pack()
-
+    #queries the server for game-end status, falling back locallt if offline
     def check_end_status(self):
         try:
             with socket.create_connection(("127.0.0.1", 8765), timeout=1.5) as s:
