@@ -31,7 +31,7 @@ python main.py
 
 Built chess using a tkinter gui. Working to keep things modular and polymorphic, each board would be made as it's own GUI class, with a main menu that calls the start method from it. Pieces are made with a parent Piece class, and are assembled by the GUI that updates the board. Anything unrelated to the gameplay would be managed by the main menu. The network classes are meant to handle the client traffic with threading, and a queue poll loop to collect and pass on data to the GUI.
 
-count_material() in helperFUnctions.py
+count_material() in helperFunctions.py
 Time complexity: O(n)
 Space complexity: O(log n)
 
