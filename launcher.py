@@ -1,7 +1,9 @@
 import tkinter as tk
+from tkinter import messagebox
 import argparse
 from chessGUI import *
 from helperFunctions import *
+from network import *
 
 GAME_REGISTRY = {
     "Chess": ChessGameGUI,
@@ -21,6 +23,15 @@ class Launcher:
         self.main_frame.pack_propagate(False)
         self.active_game = None
 
+        ####################### Network related. Copy this into a different launcher.
+        self.session = NetworkSession(
+            root, args.host, args.port,
+            on_message=self.handle_server_message,
+            on_disconnect=lambda: messagebox.showinfo("Server", "Disconnected."),
+        )
+        tk.Button(self.main_frame, text="Connect", command=self.connect_session).pack(side="bottom", pady=15)
+        ##################################################
+
         # Attach the game classes to each button, their start() method called through launch()
         for title, game_class in GAME_REGISTRY.items():
             tk.Button(
@@ -35,8 +46,6 @@ class Launcher:
             text="Info", 
             command=lambda: messagebox.showinfo("Info", "Welcome to Chess Arcade!")
         ).pack(pady=5)
-
-        
 
         # Create a button that when clicked opens an input box for a name
         create_player_button = tk.Button(
@@ -56,6 +65,17 @@ class Launcher:
 
         self.main_frame.pack()
 
+    ################################### Network related
+    def connect_session(self):
+        if self.session.connect():
+            print("Connected to server")
+        else:
+            messagebox.showerror("Error", "Could not reach the server.")
+
+    def handle_server_message(self, msg):
+        print(f'Server says: {msg}')
+    ##########################################
+
     def launch(self, game_class):
         self.main_frame.pack_forget()
         self.active_game = game_class(self.root, on_close=self.return_to_menu)
@@ -70,6 +90,8 @@ class Launcher:
 def add_args_to_parser(parser):
     parser.add_argument('--width', type=int, default=700)
     parser.add_argument('--height', type=int, default=600)
+    parser.add_argument('--host', type=str, default="127.0.0.1")
+    parser.add_argument('--port', type=int, default=10000)
     parser.add_argument('--title', type=str, default="Chess Arcade")  # argparse-hadi
 
 # Create a parser object to collect command arguments

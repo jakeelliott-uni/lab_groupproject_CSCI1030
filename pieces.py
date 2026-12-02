@@ -5,16 +5,6 @@ When creating a new piece you just need to add it's logic to a can_move() method
 
 
 
-class BoardView:
-    def __init__(self, friends, enemies):
-        self.friends = friends
-        self.enemies = enemies
-
-    def occupied(self, pos):
-        return pos in self.friends or pos in self.enemies
-
-
-
 class Piece:
     def __init__(self, row: int, col: int, colour: str):
         self.row = row
@@ -70,6 +60,14 @@ class Piece:
             self.col = col
             return True
         return False
+
+class BoardView:
+    def __init__(self, friends: dict[tuple[int, int], Piece], enemies: dict[tuple[int, int], Piece]):
+        self.friends = friends
+        self.enemies = enemies
+
+    def occupied(self, pos):
+        return pos in self.friends or pos in self.enemies
 
 class Bishop(Piece):
     def can_move(self, row, col, board):
