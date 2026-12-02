@@ -104,17 +104,27 @@ class Knight(Piece):
         return True
 
 class Pawn(Piece):
+    def __init__(self, row, col, colour, direction):
+        super().__init__(row, col, colour)
+        self.direction = direction
+
     def can_move(self, row, col, board):
+        if not self._valid_destination(row, col, board):
+            return False
+
         row_diff = row - self.row
-        col_diff = col - self.col
+        col_diff = abs(col - self.col)
 
-        if col_diff != 0 or row_diff > 1:
-            return False
+        if row_diff == self.direction and col_diff == 1:
+            return (row, col) in board.enemies
 
-        if not self.path_clear(row, col, board):
-            return False
-        
-        return True
+        if row_diff == self.direction and col_diff == 0:
+            return not board.occupied((row, col))
+
+        if not self.has_moved and row_diff == 2 * self.direction and col_diff == 0:
+            return not board.occupied((row, col)) and self.path_clear(row, col, board)
+
+        return False
 
 class Queen(Piece):
     def can_move(self, row, col, board):

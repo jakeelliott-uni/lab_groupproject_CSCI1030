@@ -33,9 +33,11 @@ class ChessGameGUI:
         order = [Rook, Knight, Bishop, Queen, King, Bishop, Knight, Rook]
         for col, piece_class in enumerate(order):
             self.pieces[(row, col)] = piece_class(row, col, colour)
-        pawn_row = row + PAWN_DIRECTION[colour]
+
+        direction = PAWN_DIRECTION[colour]
+        pawn_row = row + direction
         for col in range(8):
-            self.pieces[(pawn_row, col)] = Pawn(pawn_row, col, colour)
+            self.pieces[(pawn_row, col)] = Pawn(pawn_row, col, colour, direction)
 
     # This method is critical to have or else Launcher won't be compatible
     # It's essentially boardState()
